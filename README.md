@@ -27,7 +27,7 @@ O usuário informa a posição inicial do carro (`X`, `Y`) e o ângulo `Phi`; a 
 
 ## Tecnologias
 
-- C# / .NET Framework 4.0 (Client Profile)
+- C# / .NET Framework 4.8 (originalmente 4.0 Client Profile, atualizado pelo Visual Studio)
 - Windows Forms (desenho da pista, do carro e da vaga)
 - [AForge.NET](http://www.aforgenet.com/) — biblioteca `AForge.Fuzzy` para conjuntos, variáveis linguísticas, regras e defuzzificação
 
