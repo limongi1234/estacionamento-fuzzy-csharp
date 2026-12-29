@@ -1,0 +1,4 @@
+AForge.NET Framework 2.2.5 (AForge.dll e AForge.Fuzzy.dll)
+Copyright (c) Andrew Kirillov - http://www.aforgenet.com/
+Distribuído sob a licença GNU LGPL v3: https://www.gnu.org/licenses/lgpl-3.0.html
+As DLLs foram incluídas aqui para que o projeto compile sem precisar baixar pacotes.

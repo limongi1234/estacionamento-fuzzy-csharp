@@ -36,7 +36,7 @@ O usuário informa a posição inicial do carro (`X`, `Y`) e o ângulo `Phi`; a 
 Requisitos: Windows e Visual Studio com suporte a .NET Framework (desktop).
 
 1. Abra `EstacionamentoFuzzy.sln` no Visual Studio.
-2. Restaure os pacotes NuGet (AForge 2.2.5 e AForge.Fuzzy 2.2.5) — o Visual Studio faz isso automaticamente ao compilar.
+2. As DLLs do AForge.NET 2.2.5 já estão em `lib/AForge` (licença LGPL v3), então não é preciso instalar nada.
 3. Execute, informe `X`, `Y` e `Phi` (ex.: `X = 0`, `Y = 20`, `Phi = 0`) e clique em **Iniciar**.
 
 ## Estrutura
@@ -47,7 +47,7 @@ EstacionamentoFuzzy/
 ├── Form1.cs           Controlador fuzzy (evalFis), modelo de movimento e desenho do carro
 ├── Form1.Designer.cs  Interface (campos X, Y, Phi, pista e vaga)
 ├── Program.cs         Ponto de entrada
-└── packages.config    Dependências AForge
+lib/AForge/            AForge.dll e AForge.Fuzzy.dll (AForge.NET 2.2.5, LGPL v3)
 ```
 
 ## Observações
