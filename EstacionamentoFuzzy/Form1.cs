@@ -56,6 +56,7 @@ namespace EstacionamentoFuzzy
             double phi = Convert.ToDouble(txtPhi.Text);
             double x = Convert.ToDouble(txtX.Text);
             double y = Convert.ToDouble(txtY.Text);
+            phi = NormalizarAngulo(phi);
             anguloAtual = phi;
 
             while(y < 96)
@@ -64,7 +65,7 @@ namespace EstacionamentoFuzzy
                 int theta = evalFis(x, phi);
 
                 //Atualiza a posição do carro
-                phi = phi + theta;
+                phi = NormalizarAngulo(phi + theta);
                 anguloAtual = phi;
                 x = x + (r * Math.Cos(phi * Math.PI / 180));
                 y = y + (r * Math.Sin(phi * Math.PI / 180));
@@ -147,12 +148,27 @@ namespace EstacionamentoFuzzy
             IS.NewRule("Rule 20", "IF X IS Depois AND Phi IS Oeste THEN Theta IS Frente");
             IS.NewRule("Rule 21", "IF X IS Depois AND Phi IS Sudoeste THEN Theta IS Direita");
 
-            //Inputs
-            IS.SetInput("X", (float)x);
-            IS.SetInput("Phi", (float)phi);
+            //Inputs (mantidos dentro do universo das variáveis para que sempre haja pertinência)
+            IS.SetInput("X", (float)Math.Max(0.5, Math.Min(99.5, x)));
+            IS.SetInput("Phi", (float)NormalizarAngulo(phi));
 
-            int theta = Convert.ToInt32(IS.Evaluate("Theta"));
-            return theta;
+            try
+            {
+                return Convert.ToInt32(IS.Evaluate("Theta"));
+            }
+            catch (Exception)
+            {
+                // Nenhuma regra disparou: mantém o volante reto neste passo
+                return 0;
+            }
+        }
+
+        // Leva o ângulo para o intervalo (-90, 270), o mesmo universo da variável Phi
+        private static double NormalizarAngulo(double angulo)
+        {
+            while (angulo >= 270) angulo -= 360;
+            while (angulo <= -90) angulo += 360;
+            return angulo;
         }
 
         //private int evalFis(double x, double phi)
