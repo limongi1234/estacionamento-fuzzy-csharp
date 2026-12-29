@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Windows.Forms;
 
@@ -14,9 +16,16 @@ namespace EstacionamentoFuzzy
     {
         double proporcaoX, proporcaoY;
 
+        // Ângulo atual do carro (graus), usado para desenhá-lo virado na direção do movimento
+        double anguloAtual = 90;
+
         public Form1()
         {
             InitializeComponent();
+
+            // Evita que o carro pisque ao ser redesenhado
+            typeof(Panel).GetProperty("DoubleBuffered", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(carro, true, null);
 
             carro.Visible = false;
             panelVaga.Visible = false;
@@ -47,6 +56,7 @@ namespace EstacionamentoFuzzy
             double phi = Convert.ToDouble(txtPhi.Text);
             double x = Convert.ToDouble(txtX.Text);
             double y = Convert.ToDouble(txtY.Text);
+            anguloAtual = phi;
 
             while(y < 96)
             {
@@ -55,6 +65,7 @@ namespace EstacionamentoFuzzy
 
                 //Atualiza a posição do carro
                 phi = phi + theta;
+                anguloAtual = phi;
                 x = x + (r * Math.Cos(phi * Math.PI / 180));
                 y = y + (r * Math.Sin(phi * Math.PI / 180));
             
@@ -236,6 +247,63 @@ namespace EstacionamentoFuzzy
 
             carro.Location = new Point(posicaoX, posicaoY);
             this.Refresh();
+        }
+
+        // Desenha o carro visto de cima, girado conforme o ângulo Phi
+        private void carro_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // Origem no centro do painel; Phi cresce no sentido anti-horário e o eixo Y da tela é invertido
+            g.TranslateTransform(carro.Width / 2f, carro.Height / 2f);
+            g.RotateTransform((float)-anguloAtual);
+
+            // O carro é desenhado apontando para a direita (+X): 24 px de comprimento e 12 px de largura
+            using (SolidBrush pneu = new SolidBrush(Color.FromArgb(40, 40, 40)))
+            {
+                g.FillRectangle(pneu, -9f, -7f, 5f, 2f);
+                g.FillRectangle(pneu, 4f, -7f, 5f, 2f);
+                g.FillRectangle(pneu, -9f, 5f, 5f, 2f);
+                g.FillRectangle(pneu, 4f, 5f, 5f, 2f);
+            }
+
+            using (GraphicsPath carroceria = RetanguloArredondado(new RectangleF(-12f, -6f, 24f, 12f), 4f))
+            using (SolidBrush azul = new SolidBrush(Color.DodgerBlue))
+            using (Pen contorno = new Pen(Color.FromArgb(0, 70, 160), 1f))
+            {
+                g.FillPath(azul, carroceria);
+                g.DrawPath(contorno, carroceria);
+            }
+
+            using (SolidBrush teto = new SolidBrush(Color.FromArgb(25, 105, 205)))
+            {
+                g.FillRectangle(teto, -6f, -4.5f, 7.5f, 9f);
+            }
+
+            using (SolidBrush vidro = new SolidBrush(Color.FromArgb(205, 230, 250)))
+            {
+                g.FillRectangle(vidro, 2f, -4.5f, 3.5f, 9f);   // para-brisa
+                g.FillRectangle(vidro, -9f, -4f, 2.5f, 8f);    // vidro traseiro
+            }
+
+            using (SolidBrush farol = new SolidBrush(Color.Gold))
+            {
+                g.FillEllipse(farol, 9.5f, -5f, 2.5f, 2.5f);
+                g.FillEllipse(farol, 9.5f, 2.5f, 2.5f, 2.5f);
+            }
+        }
+
+        private static GraphicsPath RetanguloArredondado(RectangleF r, float raio)
+        {
+            float d = raio * 2f;
+            GraphicsPath caminho = new GraphicsPath();
+            caminho.AddArc(r.X, r.Y, d, d, 180f, 90f);
+            caminho.AddArc(r.Right - d, r.Y, d, d, 270f, 90f);
+            caminho.AddArc(r.Right - d, r.Bottom - d, d, d, 0f, 90f);
+            caminho.AddArc(r.X, r.Bottom - d, d, d, 90f, 90f);
+            caminho.CloseFigure();
+            return caminho;
         }
     }
 }

@@ -119,11 +119,12 @@
             // 
             // carro
             // 
-            this.carro.BackColor = System.Drawing.Color.DodgerBlue;
-            this.carro.Location = new System.Drawing.Point(224, 208);
+            this.carro.BackColor = System.Drawing.SystemColors.Control;
+            this.carro.Location = new System.Drawing.Point(217, 201);
             this.carro.Name = "carro";
-            this.carro.Size = new System.Drawing.Size(14, 14);
+            this.carro.Size = new System.Drawing.Size(30, 30);
             this.carro.TabIndex = 0;
+            this.carro.Paint += new System.Windows.Forms.PaintEventHandler(this.carro_Paint);
             // 
             // panelVaga
             // 
